@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>衡泰特种作业培训 - 换证计算器</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Mobiscroll CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mobiscroll/datetimepicker@5.25.2/dist/css/mobiscroll.min.css">
+
+<style>
+    body {
+        font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        background: #f5f7fa;
+    }
+    .mbsc-sc-whl-l .mbsc-sc-itm {
+        font-size: 18px !important;
+    }
+</style>
+</head>
+
+<body class="min-h-screen">
+
+<!-- 顶部 -->
+<div class="bg-blue-900 text-white text-center py-5 shadow">
+    <div class="text-2xl font-extrabold tracking-wide">衡泰特种作业培训</div>
+    <div class="text-xs opacity-70 mt-1">证书复审 · 换证时间计算工具</div>
+</div>
+
+<div class="max-w-md mx-auto bg-white rounded-b-2xl shadow p-5 space-y-5">
+
+    <!-- 身份证 -->
+    <div>
+        <label class="text-sm font-semibold text-gray-700">
+            <i class="fas fa-id-card text-blue-800 mr-1"></i>
+            身份证号码 <span class="text-red-500">*</span>
+        </label>
+        <input id="idCard" maxlength="18" placeholder="请输入18位身份证号码"
+            class="mt-1 w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-800 focus:outline-none">
+    </div>
+
+    <!-- 初领时间 -->
+    <div>
+        <label class="text-sm font-semibold text-gray-700">
+            <i class="far fa-calendar text-blue-800 mr-1"></i>
+            初领时间 <span class="text-red-500">*</span>
+        </label>
+        <input id="firstDate" readonly placeholder="请选择初领时间"
+            class="mt-1 w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm bg-gray-50 cursor-pointer">
+    </div>
+
+    <!-- 有效期开始时间 -->
+    <div>
+        <label class="text-sm font-semibold text-gray-700">
+            <i class="far fa-calendar-check text-blue-800 mr-1"></i>
+            有效期开始时间 <span class="text-red-500">*</span>
+        </label>
+        <input id="validDate" readonly placeholder="请选择有效期开始时间"
+            class="mt-1 w-full px-4 py-2.5 border border-gray-300 rounded-lg text-sm bg-gray-50 cursor-pointer">
+    </div>
+
+    <!-- 计算按钮 -->
+    <button onclick="calc()"
+        class="w-full bg-blue-900 hover:bg-blue-950 text-white font-bold py-3 rounded-lg text-base">
+        <i class="fas fa-calculator mr-2"></i>计算复审 / 换证时间
+    </button>
+
+    <!-- 结果 -->
+    <div id="result" class="hidden border-t pt-4 space-y-3">
+        <div class="text-gray-800 font-bold text-lg">📅 计算结果</div>
+
+        <div class="bg-gray-50 rounded-lg p-4 space-y-2">
+            <div class="flex justify-between">
+                <span class="text-sm text-gray-600">有效期结束时间</span>
+                <span id="expire" class="text-red-600 font-bold"></span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-sm text-gray-600">法定退休时间</span>
+                <span id="retire" class="text-red-600 font-bold"></span>
+            </div>
+        </div>
+
+        <div class="text-sm text-gray-700">
+            您需在证件到期
+            <span id="expire2" class="text-red-600 font-bold"></span>
+            前 <span class="text-red-600 font-bold">6 个月内</span> 完成换证及理论考试。
+        </div>
+    </div>
+
+    <!-- 免责声明 -->
+    <div class="text-xs text-gray-500 border-t pt-4 leading-relaxed">
+        ⚠️ 本工具由 <strong>衡泰特种作业培训</strong> 提供，<br>
+        仅供自测参考，相关证书换证事宜请以官方系统为准。
+    </div>
+
+</div>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/npm/@mobiscroll/datetimepicker@5.25.2/dist/js/mobiscroll.min.js"></script>
+<script>
+mobiscroll.setOptions({
+    locale: mobiscroll.localeZh,
+    theme: 'ios',
+    display: 'bottom'
+});
+
+const now = new Date();
+
+const picker1 = mobiscroll.datepicker('#firstDate', {
+    dateFormat: 'YYYY-MM-DD',
+    max: now,
+    buttons: ['cancel', 'set'],
+    headerText: '选择初领时间',
+    showWheels: true,
+    wheels: [['y', 'm', 'd']]
+});
+
+const picker2 = mobiscroll.datepicker('#validDate', {
+    dateFormat: 'YYYY-MM-DD',
+    max: now,
+    buttons: ['cancel', 'set'],
+    headerText: '选择有效期开始时间',
+    showWheels: true,
+    wheels: [['y', 'm', 'd']]
+});
+
+function calc() {
+    const idCard = document.getElementById("idCard").value.trim();
+    const first = document.getElementById("firstDate").value;
+    const valid = document.getElementById("validDate").value;
+
+    if (!idCard || !first || !valid) {
+        alert("请填写所有必填项");
+        return;
+    }
+
+    const start = new Date(valid);
+    const expire = new Date(start);
+    expire.setFullYear(expire.getFullYear() + 6);
+    expire.setDate(expire.getDate() - 1);
+
+    let birthYear = 0, birthMonth = 0, birthDay = 0;
+    if (idCard.length === 18) {
+        birthYear = parseInt(idCard.substr(6, 4));
+        birthMonth = parseInt(idCard.substr(10, 2)) - 1;
+        birthDay = parseInt(idCard.substr(12, 2));
+    }
+
+    const retire = new Date(birthYear + 60, birthMonth, birthDay);
+
+    const fmt = d =>
+        d.getFullYear() + "年" +
+        String(d.getMonth() + 1).padStart(2, "0") + "月" +
+        String(d.getDate()).padStart(2, "0") + "日";
+
+    document.getElementById("expire").innerText = fmt(expire);
+    document.getElementById("expire2").innerText = fmt(expire);
+    document.getElementById("retire").innerText = fmt(retire);
+    document.getElementById("result").classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>
